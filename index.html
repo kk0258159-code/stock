@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台股 7 大止跌訊號自動追蹤儀表板</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- 載入 Inter 與 Noto Sans TC 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0F19;
+      color: #F3F4F6;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.06) 0%, transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.06) 0%, transparent 38%);
+    }
+    .panel-card {
+      background: linear-gradient(155deg, rgba(17, 24, 39, 0.96), rgba(11, 15, 25, 0.99));
+      border: 1px solid rgba(55, 65, 81, 0.78);
+      box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.75);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-10">
+
+  <!-- 頂部極簡標題列 -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0B0F19]/90 border-b border-gray-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+        <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">台股 7 大止跌訊號自動追蹤儀表板</h1>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          截至 2026/12/08 盤後，每日 06:00 自動更新
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-5">
+
+    <!-- 1. 圓餅圖 + 最近 5 日訊號符合比例歷史紀錄 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- 左側雙態圓餅圖 -->
+      <div class="lg:col-span-5 panel-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-extrabold text-white">目前訊號符合比例</h2>
+          <span class="text-xs font-mono text-gray-400">12/08 盤後</span>
+        </div>
+
+        <div class="relative w-52 h-52 sm:w-56 sm:h-56 mx-auto my-3 flex items-center justify-center">
+          <canvas id="signalsPieChart"></canvas>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span class="text-[11px] text-gray-400">已符合</span>
+            <div class="flex items-baseline gap-1">
+              <span id="pieCenterMet" class="text-3xl font-black font-mono text-emerald-400">1</span>
+              <span class="text-base font-bold font-mono text-gray-400">/ 7</span>
+            </div>
+            <span id="pieCenterPct" class="text-[11px] font-mono font-bold text-emerald-300 mt-0.5">14.3%</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-gray-800">
+          <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/35 py-2.5 px-3 flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>已符合
+            </span>
+            <span class="font-mono text-lg font-black text-white"><span id="countMet">1</span> 項 <span class="text-xs font-normal text-emerald-300">(14.3%)</span></span>
+          </div>
+          <div class="rounded-xl bg-amber-500/10 border border-amber-500/35 py-2.5 px-3 flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>觀察中
+            </span>
+            <span class="font-mono text-lg font-black text-white"><span id="countWatch">6</span> 項 <span class="text-xs font-normal text-amber-300">(85.7%)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側最近 5 日訊號符合比例歷史紀錄 -->
+      <div class="lg:col-span-7 panel-card rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-800">
+          <h2 class="text-sm sm:text-base font-extrabold text-white">最近 5 日訊號符合比例歷史紀錄</h2>
+          <span class="text-[11px] font-mono text-gray-400">12/02 ～ 12/08</span>
+        </div>
+        <div id="historyTrendList" class="divide-y divide-gray-800/80 my-auto">
+          <!-- JS 動態生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 7 張純近 5 日數據卡片 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="cardsGrid">
+      <!-- JS 動態生成 -->
+    </section>
+
+    <!-- 極簡一行頁尾出處說明 -->
+    <footer class="rounded-xl bg-[#0E1320] border border-gray-800/90 px-4 py-3 text-[11px] text-gray-400 leading-relaxed">
+      資料出處：證交所 TWSE、期交所 TAIFEX、英為財情 Investing.com、鉅亨網、豐雲學堂、理財周刊；
+      <span class="text-amber-300 font-semibold">待確認</span>項目（12/02 外資現貨買賣超、12/02 與 12/04 美國 10 年期公債殖利率）將於下次查詢或每日 06:00 AM 自動排程執行時核對更新。
+    </footer>
+  </main>
+
+  <script>
+    // 最近 5 日訊號符合比例歷史紀錄（12/02～12/08）
+    const HISTORY_5D = [
+      { date: "12/08", met: 1, total: 7, pct: 14.3, tag: "跌停歸零打開，外資現貨轉賣" },
+      { date: "12/07", met: 1, total: 7, pct: 14.3, tag: "融資單日大減93億，重挫54家跌停" },
+      { date: "12/04", met: 0, total: 7, pct: 0.0,  tag: "外資大賣412億，費半跌破9,545" },
+      { date: "12/03", met: 3, total: 7, pct: 42.9, tag: "外資買超363億、台幣升、站穩9,545" },
+      { date: "12/02", met: 2, total: 7, pct: 28.6, tag: "跌停0家、費半收9,625站上9,545" }
+    ];
+
+    // 7 大止跌訊號近 5 日純數據（12/02～12/08）
+    const SIGNALS = [
+      {
+        id: 1,
+        name: "外資賣壓收斂",
+        status: "watch",
+        rows: [
+          "12/08：現貨 -249.45億 / 淨空單 -97,085口",
+          "12/07：現貨 -107.07億 / 淨空單 -96,978口",
+          "12/04：現貨 -412.19億 / 淨空單 -103,586口",
+          "12/03：現貨 +363.21億 / 淨空單 -108,075口",
+          "12/02：現貨 待確認 / 淨空單 破11萬口"
+        ]
+      },
+      {
+        id: 2,
+        name: "融資連日大減",
+        status: "watch",
+        rows: [
+          "12/08：4,290.95億 (+14.54億)",
+          "12/07：4,276.41億 (-93.41億)",
+          "12/04：4,369.81億 (-9.11億)",
+          "12/03：4,378.92億 (+37.12億)",
+          "12/02：4,341.80億 (+1.27億)"
+        ]
+      },
+      {
+        id: 3,
+        name: "新台幣止貶",
+        status: "watch",
+        rows: [
+          "12/08：32.976 (12/09 盤中 33.042)",
+          "12/07：32.965",
+          "12/04：33.040",
+          "12/03：32.918",
+          "12/02：32.963"
+        ]
+      },
+      {
+        id: 4,
+        name: "跌停家數打開",
+        status: "met",
+        rows: [
+          "12/08：0 家 (跌停歸零)",
+          "12/07：54 家",
+          "12/04：0 家 (盤後零股誤植除外)",
+          "12/03：0 家",
+          "12/02：0 家"
+        ]
+      },
+      {
+        id: 5,
+        name: "高價指標股止跌（信驊 5274）",
+        status: "watch",
+        rows: [
+          "12/08：10,955 元 (-2.32%)",
+          "12/07：11,215 元 (-7.58%)",
+          "12/04：12,135 元 (+5.29%)",
+          "12/03：11,525 元 (+3.22%)",
+          "12/02：11,165 元 (-0.22%)"
+        ]
+      },
+      {
+        id: 6,
+        name: "殖利率停止往上",
+        status: "watch",
+        rows: [
+          "12/08：5.0217%",
+          "12/07：4.996%",
+          "12/04：待確認",
+          "12/03：5.080%",
+          "12/02：待確認"
+        ]
+      },
+      {
+        id: 7,
+        name: "12/1 聽證會 / 費半站回 9,545",
+        status: "watch",
+        rows: [
+          "12/08：8,933.82 (未站回)",
+          "12/07：8,990.78 (未站回)",
+          "12/04：9,359.77 (跌破)",
+          "12/03：9,953.61 (已站上)",
+          "12/02：9,625.29 (已站上)"
+        ]
+      }
+    ];
+
+    function highlightPending(text) {
+      return text.replace(
+        /待確認/g,
+        '<span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/35">待確認</span>'
+      );
+    }
+
+    function renderDashboard() {
+      const metCount = SIGNALS.filter(s => s.status === "met").length;
+      const watchCount = SIGNALS.filter(s => s.status === "watch").length;
+
+      // 1. 圓餅圖數據與繪製
+      document.getElementById("countMet").textContent = metCount;
+      document.getElementById("countWatch").textContent = watchCount;
+      document.getElementById("pieCenterMet").textContent = metCount;
+      document.getElementById("pieCenterPct").textContent = `${((metCount / 7) * 100).toFixed(1)}%`;
+
+      const ctx = document.getElementById("signalsPieChart").getContext("2d");
+      new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["已符合", "觀察中"],
+          datasets: [{
+            data: [metCount, watchCount],
+            backgroundColor: ["#10b981", "#f59e0b"],
+            borderColor: "#111827",
+            borderWidth: 4,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          cutout: "68%",
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0B0F19",
+              titleColor: "#F9FAFB",
+              bodyColor: "#E5E7EB",
+              borderColor: "#374151",
+              borderWidth: 1,
+              callbacks: {
+                label: (c) => ` ${c.label}：${c.parsed} 項（${((c.parsed / 7) * 100).toFixed(1)}%）`
+              }
+            }
+          }
+        }
+      });
+
+      // 2. 右側最近 5 日訊號符合比例歷史紀錄
+      const historyList = document.getElementById("historyTrendList");
+      historyList.innerHTML = HISTORY_5D.map((item, idx) => {
+        const barColor = item.met >= 3 ? "bg-emerald-400" : item.met > 0 ? "bg-cyan-400" : "bg-gray-600";
+        const badgeStyle = item.met >= 3
+          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/45"
+          : item.met > 0
+            ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/35"
+            : "bg-gray-800 text-gray-400 border-gray-700";
+
+        return `
+          <div class="py-3 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-mono text-xs sm:text-sm font-extrabold ${idx === 0 ? "text-white" : "text-gray-300"}">${item.date}</span>
+                <span class="text-xs text-gray-400 truncate">${item.tag}</span>
+              </div>
+              <span class="shrink-0 font-mono text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">
+                ${item.met} / ${item.total}（${item.pct.toFixed(1)}%）
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-gray-800/90 overflow-hidden">
+              <div class="h-full rounded-full ${barColor} transition-all duration-500" style="width: ${item.pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 3. 7 張純近 5 日數據卡片
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = SIGNALS.map(sig => {
+        const isMet = sig.status === "met";
+        const rowsHtml = sig.rows
+          .map(line => `<li class="py-1.5 border-b border-gray-800/70 last:border-b-0 font-mono text-xs text-gray-200">${highlightPending(line)}</li>`)
+          .join("");
+
+        return `
+          <div class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 border ${isMet ? "border-emerald-500/45" : "border-amber-500/35"}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-gray-800 border border-gray-700 font-mono text-xs font-extrabold text-cyan-300 flex items-center justify-center shrink-0">
+                  0${sig.id}
+                </span>
+                <h3 class="text-sm sm:text-base font-extrabold text-white truncate">${sig.name}</h3>
+              </div>
+              <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                isMet
+                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/45"
+                  : "bg-amber-500/20 text-amber-300 border-amber-500/45"
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${isMet ? "bg-emerald-400" : "bg-amber-400"}"></span>
+                ${isMet ? "已符合" : "觀察中"}
+              </span>
+            </div>
+
+            <div class="rounded-xl bg-[#0B0F19] border border-gray-800/90 px-3 py-1.5">
+              <ul>${rowsHtml}</ul>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.onload = function () {
+      renderDashboard();
+    };
+  </script>
+</body>
+</html>
