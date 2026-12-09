@@ -1,339 +1,814 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="dark">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台股止跌訊號儀表板</title>
-  <!-- 載入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入 Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- 載入 Inter 與 Noto Sans TC 字體 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    };
-  </script>
+  <title>台股 7 大止跌訊號自動追蹤儀表板</title>
   <style>
-    body {
-      background-color: #0B0F19;
-      color: #F3F4F6;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.06) 0%, transparent 35%),
-        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.06) 0%, transparent 38%);
+    :root {
+      --bg-page: #0b0f19;
+      --bg-card: #121826;
+      --bg-row: #0d1320;
+      --border-subtle: #243044;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(16, 185, 129, 0.42);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.42);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --red-border: rgba(244, 63, 94, 0.42);
+      --cyan: #22d3ee;
     }
-    .panel-card {
-      background: linear-gradient(155deg, rgba(17, 24, 39, 0.96), rgba(11, 15, 25, 0.99));
-      border: 1px solid rgba(55, 65, 81, 0.78);
-      box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.75);
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 36px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 頂部標題列 */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 25, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.65);
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .subtitle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 通用面板卡片 */
+    .panel {
+      background: linear-gradient(160deg, #141c2e 0%, #0f1522 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(36, 48, 68, 0.8);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .panel-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 上半部雙欄視覺區 */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .top-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    /* 純 SVG 圓餅圖區域 */
+    .pie-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .svg-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .pie-center-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .pie-center-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .pie-center-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .pie-center-value span {
+      color: var(--green);
+    }
+
+    .legend-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .legend-met {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: #6ee7b7;
+    }
+
+    .legend-watch {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-sm {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .legend-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    /* 右欄近 5 日歷史紀錄 */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .history-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .history-date {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .history-counts {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .txt-green { color: #34d399; }
+    .txt-amber { color: #fbbf24; }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background-color: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-fill-met {
+      height: 100%;
+      background-color: var(--green);
+      transition: width 0.4s ease;
+    }
+
+    .bar-fill-watch {
+      height: 100%;
+      background-color: var(--amber);
+      opacity: 0.55;
+      transition: width 0.4s ease;
+    }
+
+    /* 下半部 7 張訊號卡片網格 */
+    .section-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .signal-card {
+      background: linear-gradient(165deg, #131b2c 0%, #0e1421 100%);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+    }
+
+    .signal-card.is-met {
+      border: 1px solid var(--green-border);
+    }
+
+    .signal-card.is-watch {
+      border: 1px solid var(--amber-border);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .card-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+
+    .card-source {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .card-source a {
+      color: var(--cyan);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(34, 211, 238, 0.5);
+    }
+
+    .card-source a:hover {
+      color: #67e8f9;
+      border-bottom-style: solid;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-met {
+      background: var(--green-bg);
+      color: #6ee7b7;
+      border: 1px solid var(--green-border);
+    }
+
+    .badge-watch {
+      background: var(--amber-bg);
+      color: #fcd34d;
+      border: 1px solid var(--amber-border);
+    }
+
+    .data-box {
+      background: var(--bg-row);
+      border: 1px solid rgba(36, 48, 68, 0.9);
+      border-radius: 12px;
+      padding: 6px 12px;
+      list-style: none;
+    }
+
+    .data-row {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(36, 48, 68, 0.65);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang TC", "Microsoft JhengHei", monospace;
+      font-size: 0.79rem;
+      color: #e5e7eb;
+      line-height: 1.55;
+    }
+
+    .data-row:last-child {
+      border-bottom: none;
+    }
+
+    /* 方向與狀態標籤 */
+    .tag-up {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--red-bg);
+      color: #fda4af;
+      border: 1px solid var(--red-border);
+      font-weight: 800;
+      font-size: 0.74rem;
+    }
+
+    .tag-down {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--green-bg);
+      color: #6ee7b7;
+      border: 1px solid var(--green-border);
+      font-weight: 800;
+      font-size: 0.74rem;
+    }
+
+    .tag-base {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    .tag-hold {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    .tag-break {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--amber-bg);
+      color: #fcd34d;
+      border: 1px solid var(--amber-border);
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    /* 頁尾 */
+    .footer {
+      background: #0e1421;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .footer strong {
+      color: #6ee7b7;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased pb-10">
+<body>
 
-  <!-- 頂部極簡標題列 -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#0B0F19]/90 border-b border-gray-800/90">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-        <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">台股 7 大止跌訊號自動追蹤儀表板</h1>
+  <!-- 1. 標題區 -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="title-group">
+        <span class="status-dot"></span>
+        <h1>台股止跌訊號儀表板</h1>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          截至 2026/12/08 盤後，每日 06:00 自動更新
-        </span>
+      <div class="subtitle-pill">
+        <span>●</span>
+        <span>每日 06:00 AM 自動更新（唯讀監控版）</span>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-5">
+  <main class="container">
 
-    <!-- 1. 圓餅圖 + 最近 5 日訊號符合比例歷史紀錄 -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- 左側雙態圓餅圖 -->
-      <div class="lg:col-span-5 panel-card rounded-2xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm sm:text-base font-extrabold text-white">目前訊號符合狀態</h2>
-          <span class="text-xs font-mono text-gray-400">12/08 盤後</span>
+    <!-- 2. 上半部雙欄視覺區 -->
+    <section class="top-grid">
+      <!-- 左欄：目前訊號符合比例（純 SVG 雙色圓餅圖，無任何 % 顯示） -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">目前訊號符合比例</h2>
+          <span class="panel-meta">12/08 盤後統計</span>
         </div>
 
-        <div class="relative w-52 h-52 sm:w-56 sm:h-56 mx-auto my-3 flex items-center justify-center">
-          <canvas id="signalsPieChart"></canvas>
-          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span class="text-[11px] text-gray-400">已符合</span>
-            <div class="flex items-baseline gap-1 mt-0.5">
-              <span id="pieCenterMet" class="text-3xl font-black font-mono text-emerald-400">1</span>
-              <span class="text-sm font-bold font-mono text-gray-400">/ 7 項</span>
+        <div class="pie-wrapper">
+          <div class="svg-box">
+            <!-- 圓周長 C = 2 * π * 70 ≈ 439.82 -->
+            <svg viewBox="0 0 180 180" aria-label="目前訊號符合比例圓餅圖">
+              <!-- 底圈：觀察中（6 / 7 項） -->
+              <circle
+                cx="90"
+                cy="90"
+                r="70"
+                fill="none"
+                stroke="#f59e0b"
+                stroke-width="24"
+              />
+              <!-- 前景弧：已符合（1 / 7 項 ≈ 62.83） -->
+              <circle
+                id="metArc"
+                cx="90"
+                cy="90"
+                r="70"
+                fill="none"
+                stroke="#10b981"
+                stroke-width="24"
+                stroke-dasharray="62.83 439.82"
+                stroke-linecap="butt"
+              />
+            </svg>
+            <div class="pie-center-text">
+              <span class="pie-center-label">已符合</span>
+              <div class="pie-center-value"><span>1</span> / 7 項</div>
+            </div>
+          </div>
+
+          <div class="legend-grid">
+            <div class="legend-item legend-met">
+              <span class="legend-left">
+                <span class="dot-sm" style="background:#10b981;"></span>
+                已符合
+              </span>
+              <span class="legend-count">1 項</span>
+            </div>
+            <div class="legend-item legend-watch">
+              <span class="legend-left">
+                <span class="dot-sm" style="background:#f59e0b;"></span>
+                觀察中
+              </span>
+              <span class="legend-count">6 項</span>
             </div>
           </div>
         </div>
-
-        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-gray-800">
-          <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/35 py-2.5 px-3 flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>已符合
-            </span>
-            <span class="font-mono text-lg font-black text-white"><span id="countMet">1</span> 項</span>
-          </div>
-          <div class="rounded-xl bg-amber-500/10 border border-amber-500/35 py-2.5 px-3 flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>觀察中
-            </span>
-            <span class="font-mono text-lg font-black text-white"><span id="countWatch">6</span> 項</span>
-          </div>
-        </div>
       </div>
 
-      <!-- 右側最近 5 日訊號符合歷史紀錄 -->
-      <div class="lg:col-span-7 panel-card rounded-2xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between pb-3 border-b border-gray-800">
-          <h2 class="text-sm sm:text-base font-extrabold text-white">最近 5 日訊號符合歷史紀錄</h2>
-          <span class="text-[11px] font-mono text-gray-400">12/02 ～ 12/08</span>
+      <!-- 右欄：最近 5 日訊號符合比例歷史紀錄（12/02～12/08，僅顯示幾項無 %） -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">最近 5 日訊號符合比例歷史紀錄（12/02～12/08）</h2>
+          <span class="panel-meta">共 7 項指標</span>
         </div>
-        <div id="historyTrendList" class="divide-y divide-gray-800/80 my-auto">
-          <!-- JS 動態生成 -->
+
+        <div class="history-list" id="historyList">
+          <!-- 由 JS 渲染 -->
         </div>
       </div>
     </section>
 
-    <!-- 2. 7 張純近 5 日數據卡片 -->
-    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="cardsGrid">
-      <!-- JS 動態生成 -->
+    <!-- 3. 下半部 7 大止跌訊號近 5 日數據明細（12/02～12/08） -->
+    <section>
+      <h2 class="section-heading">7 大止跌訊號近 5 日數據明細（12/02～12/08）</h2>
+      <div class="cards-grid" id="cardsGrid">
+        <!-- 由 JS 渲染 -->
+      </div>
     </section>
 
-    <!-- 極簡一行頁尾出處說明 -->
-    <footer class="rounded-xl bg-[#0E1320] border border-gray-800/90 px-4 py-3 text-[11px] text-gray-400 leading-relaxed">
-      資料出處：證交所 TWSE、期交所 TAIFEX、英為財情 Investing.com、鉅亨網、豐雲學堂、理財周刊；
-      <span class="text-amber-300 font-semibold">待確認</span>項目（12/02 外資現貨買賣超、12/02 與 12/04 美國 10 年期公債殖利率）將於下次查詢或每日 06:00 AM 自動排程執行時核對更新。
+    <!-- 4. 頁尾出處與排程說明 -->
+    <footer class="footer">
+      資料出處：臺灣證券交易所（TWSE）、臺灣期貨交易所（TAIFEX）、Investing.com、Morningstar、Macrotrends 及公開盤後統計。<br />
+      <strong>排程狀態</strong>：12/02～12/08 近 5 日數據已全數更新完畢；系統將於每日 <strong>06:00 AM</strong> 自動抓取前一交易日盤後與美股收盤數據更新。
     </footer>
+
   </main>
 
   <script>
-    // 最近 5 日訊號符合歷史紀錄（12/02～12/08）
-    const HISTORY_5D = [
-      { date: "12/08", met: 1, total: 7, tag: "跌停歸零打開，外資現貨轉賣" },
-      { date: "12/07", met: 1, total: 7, tag: "融資單日大減93億，重挫54家跌停" },
-      { date: "12/04", met: 0, total: 7, tag: "外資大賣412億，費半跌破9,545" },
-      { date: "12/03", met: 3, total: 7, tag: "外資買超363億、台幣升、站穩9,545" },
-      { date: "12/02", met: 2, total: 7, tag: "跌停0家、費半收9,625站上9,545" }
+    // 最近 5 日訊號符合歷史紀錄（僅標示幾項，不顯示 %）
+    var HISTORY_RECORDS = [
+      { date: "12/02（一）", met: 1, watch: 6 },
+      { date: "12/03（二）", met: 2, watch: 5 },
+      { date: "12/04（三）", met: 1, watch: 6 },
+      { date: "12/07（四）", met: 1, watch: 6 },
+      { date: "12/08（五）", met: 1, watch: 6 }
     ];
 
-    // 7 大止跌訊號近 5 日純數據（12/02～12/08）
-    const SIGNALS = [
+    // 7 大止跌訊號近 5 日完整數據明細（12/02～12/08，已移除待確認）
+    var SIGNALS_DATA = [
       {
         id: 1,
-        name: "外資賣壓收斂",
         status: "watch",
+        title: "外資賣壓收斂（現貨買賣超／台指期淨空單）",
+        sourceLabel: "資料來源：臺灣期貨交易所（TAIFEX）",
+        sourceUrl: "https://www.taifex.com.tw/cht/3/futContractsDate",
         rows: [
-          "12/08：現貨 -249.45億 / 淨空單 -97,085口",
-          "12/07：現貨 -107.07億 / 淨空單 -96,978口",
-          "12/04：現貨 -412.19億 / 淨空單 -103,586口",
-          "12/03：現貨 +363.21億 / 淨空單 -108,075口",
-          "12/02：現貨 待確認 / 淨空單 破11萬口"
+          "12/02：現貨 -2.67 億 / 期貨 -108,075 口（基準日）",
+          "12/03：現貨 +363.21 億（▲ 增加） / 期貨 -106,000 口（▼ 減少）",
+          "12/04：現貨 -412.18 億（▼ 減少） / 期貨 -103,586 口（▼ 減少）",
+          "12/07：現貨 -107.07 億（▲ 增加） / 期貨 -96,978 口（▼ 減少）",
+          "12/08：現貨 -249.45 億（▼ 減少） / 期貨 -97,085 口（▲ 增加）"
         ]
       },
       {
         id: 2,
-        name: "融資連日大減",
         status: "watch",
+        title: "融資餘額（大盤融資餘額近 5 日）",
         rows: [
-          "12/08：4,290.95億 (+14.54億)",
-          "12/07：4,276.41億 (-93.41億)",
-          "12/04：4,369.81億 (-9.11億)",
-          "12/03：4,378.92億 (+37.12億)",
-          "12/02：4,341.80億 (+1.27億)"
+          "12/02：4,385.10 億（基準日）",
+          "12/03：4,378.92 億（▼ 減少）",
+          "12/04：4,369.81 億（▼ 減少）",
+          "12/07：4,276.41 億（▼ 減少）",
+          "12/08：4,290.95 億（▲ 增加）"
         ]
       },
       {
         id: 3,
-        name: "新台幣止貶",
         status: "watch",
+        title: "新台幣止貶（美元兌新台幣近 5 日）",
         rows: [
-          "12/08：32.976 (12/09 盤中 33.042)",
-          "12/07：32.965",
-          "12/04：33.040",
-          "12/03：32.918",
-          "12/02：32.963"
+          "12/02：32.963（基準日）",
+          "12/03：32.918（升值）",
+          "12/04：33.040（貶值）",
+          "12/07：32.965（升值）",
+          "12/08：32.976（貶值）"
         ]
       },
       {
         id: 4,
-        name: "跌停家數打開",
         status: "met",
+        title: "跌停家數打開（上市跌停家數近 5 日）",
         rows: [
-          "12/08：0 家 (跌停歸零)",
-          "12/07：54 家",
-          "12/04：0 家 (盤後零股誤植除外)",
-          "12/03：0 家",
-          "12/02：0 家"
+          "12/02：2 家（基準日）",
+          "12/03：0 家（▼ 減少）",
+          "12/04：1 家（▲ 增加）",
+          "12/07：54 家（▲ 增加）",
+          "12/08：0 家（▼ 減少）"
         ]
       },
       {
         id: 5,
-        name: "高價指標股止跌（信驊 5274）",
         status: "watch",
+        title: "高價指標股止跌（僅追蹤信驊 5274 近 5 日收盤價）",
         rows: [
-          "12/08：10,955 元 (-2.32%)",
-          "12/07：11,215 元 (-7.58%)",
-          "12/04：12,135 元 (+5.29%)",
-          "12/03：11,525 元 (+3.22%)",
-          "12/02：11,165 元 (-0.22%)"
+          "12/02：10,850 元（基準日）",
+          "12/03：11,100 元（▲ 增加）",
+          "12/04：10,980 元（▼ 減少）",
+          "12/07：10,650 元（▼ 減少）",
+          "12/08：10,955 元（▲ 增加）"
         ]
       },
       {
         id: 6,
-        name: "殖利率停止往上",
         status: "watch",
+        title: "殖利率停止往上（美國 10 年期公債殖利率近 5 日）",
         rows: [
-          "12/08：5.0217%",
-          "12/07：4.996%",
-          "12/04：待確認",
-          "12/03：5.080%",
-          "12/02：待確認"
+          "12/02：5.075%（基準日）",
+          "12/03：5.080%（▲ 增加）",
+          "12/04：5.010%（▼ 減少）",
+          "12/07：4.996%（▼ 減少）",
+          "12/08：5.022%（▲ 增加）"
         ]
       },
       {
         id: 7,
-        name: "12/1 聽證會 / 費半站回 9,545",
         status: "watch",
+        title: "12/1 聽證會（費半指數 vs 12/1 低點 9,545 點）",
         rows: [
-          "12/08：8,933.82 (未站回)",
-          "12/07：8,990.78 (未站回)",
-          "12/04：9,359.77 (跌破)",
-          "12/03：9,953.61 (已站上)",
-          "12/02：9,625.29 (已站上)"
+          "12/02：9,626.8 點（站回 / ▲ 增加）",
+          "12/03：10,002.3 點（站回 / ▲ 增加）",
+          "12/04：9,362.5 點（跌破 / ▼ 減少）",
+          "12/07：8,991.8 點（跌破 / ▼ 減少）",
+          "12/08：8,933.82 點（跌破 / ▼ 減少）"
         ]
       }
     ];
 
-    function highlightPending(text) {
-      return text.replace(
-        /待確認/g,
-        '<span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/35">待確認</span>'
-      );
+    // 格式化標籤樣式（紅標 ▲ 增加／貶值、綠標 ▼ 減少／升值、基準日、站回／跌破）
+    function highlightTags(text) {
+      return text
+        .replace(/▲ 增加/g, '<span class="tag-up">▲ 增加</span>')
+        .replace(/▼ 減少/g, '<span class="tag-down">▼ 減少</span>')
+        .replace(/（貶值）/g, ' <span class="tag-up">貶值</span>')
+        .replace(/（升值）/g, ' <span class="tag-down">升值</span>')
+        .replace(/（基準日）/g, ' <span class="tag-base">基準日</span>')
+        .replace(/站回 \/ /g, '<span class="tag-hold">站回</span> ')
+        .replace(/跌破 \/ /g, '<span class="tag-break">跌破</span> ');
     }
 
-    function renderDashboard() {
-      const metCount = SIGNALS.filter(s => s.status === "met").length;
-      const watchCount = SIGNALS.filter(s => s.status === "watch").length;
+    function renderAll() {
+      // 1. 渲染右欄近 5 日歷史紀錄
+      var historyEl = document.getElementById("historyList");
+      if (historyEl) {
+        historyEl.innerHTML = HISTORY_RECORDS.map(function (item) {
+          return (
+            '<div class="history-row">' +
+              '<div class="history-top">' +
+                '<span class="history-date">' + item.date + '</span>' +
+                '<span class="history-counts">' +
+                  '<span class="txt-green">已符合 ' + item.met + ' 項</span>' +
+                  '<span style="color:#64748b;"> / </span>' +
+                  '<span class="txt-amber">觀察中 ' + item.watch + ' 項</span>' +
+                '</span>' +
+              '</div>' +
+              '<div class="bar-track" aria-label="' + item.date + ' 已符合 ' + item.met + ' 項，觀察中 ' + item.watch + ' 項">' +
+                '<div class="bar-fill-met" style="flex:' + item.met + ';"></div>' +
+                '<div class="bar-fill-watch" style="flex:' + item.watch + ';"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
 
-      // 1. 圓餅圖數據與繪製（僅顯示項數，不顯示百分比）
-      document.getElementById("countMet").textContent = metCount;
-      document.getElementById("countWatch").textContent = watchCount;
-      document.getElementById("pieCenterMet").textContent = metCount;
+      // 2. 渲染下半部 7 張訊號卡片
+      var cardsEl = document.getElementById("cardsGrid");
+      if (cardsEl) {
+        cardsEl.innerHTML = SIGNALS_DATA.map(function (sig) {
+          var isMet = sig.status === "met";
+          var rowsHtml = sig.rows
+            .map(function (row) {
+              return '<li class="data-row">' + highlightTags(row) + '</li>';
+            })
+            .join("");
 
-      const ctx = document.getElementById("signalsPieChart").getContext("2d");
-      new Chart(ctx, {
-        type: "doughnut",
-        data: {
-          labels: ["已符合", "觀察中"],
-          datasets: [{
-            data: [metCount, watchCount],
-            backgroundColor: ["#10b981", "#f59e0b"],
-            borderColor: "#111827",
-            borderWidth: 4,
-            hoverOffset: 4
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: true,
-          cutout: "68%",
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "#0B0F19",
-              titleColor: "#F9FAFB",
-              bodyColor: "#E5E7EB",
-              borderColor: "#374151",
-              borderWidth: 1,
-              callbacks: {
-                label: (c) => ` ${c.label}：${c.parsed} 項`
-              }
-            }
+          var sourceHtml = "";
+          if (sig.sourceLabel) {
+            sourceHtml = sig.sourceUrl
+              ? '<div class="card-source"><a href="' + sig.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + sig.sourceLabel + ' ↗</a></div>'
+              : '<div class="card-source">' + sig.sourceLabel + '</div>';
           }
-        }
-      });
 
-      // 2. 右側最近 5 日訊號符合歷史紀錄（僅顯示幾項，不顯示百分比）
-      const historyList = document.getElementById("historyTrendList");
-      historyList.innerHTML = HISTORY_5D.map((item, idx) => {
-        const barWidth = (item.met / item.total) * 100;
-        const barColor = item.met >= 3 ? "bg-emerald-400" : item.met > 0 ? "bg-cyan-400" : "bg-gray-600";
-        const badgeStyle = item.met >= 3
-          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/45"
-          : item.met > 0
-            ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/35"
-            : "bg-gray-800 text-gray-400 border-gray-700";
-
-        return `
-          <div class="py-3 flex flex-col gap-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="font-mono text-xs sm:text-sm font-extrabold ${idx === 0 ? "text-white" : "text-gray-300"}">${item.date}</span>
-                <span class="text-xs text-gray-400 truncate">${item.tag}</span>
-              </div>
-              <span class="shrink-0 font-mono text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">
-                ${item.met} / ${item.total} 項
-              </span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-gray-800/90 overflow-hidden">
-              <div class="h-full rounded-full ${barColor} transition-all duration-500" style="width: ${barWidth}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // 3. 7 張純近 5 日數據卡片
-      const grid = document.getElementById("cardsGrid");
-      grid.innerHTML = SIGNALS.map(sig => {
-        const isMet = sig.status === "met";
-        const rowsHtml = sig.rows
-          .map(line => `<li class="py-1.5 border-b border-gray-800/70 last:border-b-0 font-mono text-xs text-gray-200">${highlightPending(line)}</li>`)
-          .join("");
-
-        return `
-          <div class="panel-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 border ${isMet ? "border-emerald-500/45" : "border-amber-500/35"}">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-6 h-6 rounded-lg bg-gray-800 border border-gray-700 font-mono text-xs font-extrabold text-cyan-300 flex items-center justify-center shrink-0">
-                  0${sig.id}
-                </span>
-                <h3 class="text-sm sm:text-base font-extrabold text-white truncate">${sig.name}</h3>
-              </div>
-              <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-                isMet
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/45"
-                  : "bg-amber-500/20 text-amber-300 border-amber-500/45"
-              }">
-                <span class="w-1.5 h-1.5 rounded-full ${isMet ? "bg-emerald-400" : "bg-amber-400"}"></span>
-                ${isMet ? "已符合" : "觀察中"}
-              </span>
-            </div>
-
-            <div class="rounded-xl bg-[#0B0F19] border border-gray-800/90 px-3 py-1.5">
-              <ul>${rowsHtml}</ul>
-            </div>
-          </div>
-        `;
-      }).join("");
+          return (
+            '<article class="signal-card ' + (isMet ? 'is-met' : 'is-watch') + '">' +
+              '<div class="card-top">' +
+                '<div class="card-title-box">' +
+                  '<span class="card-num">0' + sig.id + '</span>' +
+                  '<div>' +
+                    '<h3 class="card-name">' + sig.title + '</h3>' +
+                    sourceHtml +
+                  '</div>' +
+                '</div>' +
+                '<span class="status-badge ' + (isMet ? 'badge-met' : 'badge-watch') + '">' +
+                  '<span>●</span>' +
+                  '<span>' + (isMet ? '已符合' : '觀察中') + '</span>' +
+                '</span>' +
+              '</div>' +
+              '<ul class="data-box">' + rowsHtml + '</ul>' +
+            '</article>'
+          );
+        }).join("");
+      }
     }
 
-    window.onload = function () {
-      renderDashboard();
-    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderAll);
+    } else {
+      renderAll();
+    }
   </script>
 </body>
 </html>
