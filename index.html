@@ -5,23 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>台股 7 大止跌訊號自動追蹤儀表板</title>
   <style>
+    /* 基礎變數與深邃純黑色系高對比配色 */
     :root {
-      --bg-page: #0b0f19;
-      --bg-card: #121826;
-      --bg-row: #0d1320;
-      --border-subtle: #243044;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.14);
-      --green-border: rgba(16, 185, 129, 0.42);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.14);
-      --amber-border: rgba(245, 158, 11, 0.42);
-      --red: #f43f5e;
-      --red-bg: rgba(244, 63, 94, 0.14);
-      --red-border: rgba(244, 63, 94, 0.42);
-      --cyan: #22d3ee;
+      --bg-page: #000000;
+      --bg-card: #0d1117;
+      --bg-subtle: #12161f;
+      --border-card: #1f2937;
+      --border-row: #18202c;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* 訊號狀態顏色（已符合 / 觀察中） */
+      --met-color: #10b981;
+      --met-bg: rgba(16, 185, 129, 0.14);
+      --met-border: rgba(16, 185, 129, 0.38);
+      --met-text: #34d399;
+
+      --watch-color: #f59e0b;
+      --watch-bg: rgba(245, 158, 11, 0.14);
+      --watch-border: rgba(245, 158, 11, 0.38);
+      --watch-text: #fbbf24;
+
+      /* 多空方向純符號膠囊（看多亮紅深底、看空翠綠深底、基準日中性暗灰） */
+      --bull-bg: rgba(239, 68, 68, 0.18);
+      --bull-text: #f87171;
+      --bull-border: rgba(239, 68, 68, 0.45);
+
+      --bear-bg: rgba(16, 185, 129, 0.18);
+      --bear-text: #34d399;
+      --bear-border: rgba(16, 185, 129, 0.45);
+
+      --base-bg: #1e293b;
+      --base-text: #94a3b8;
+      --base-border: #334155;
     }
 
     * {
@@ -33,31 +50,31 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", Roboto, sans-serif;
       background-color: var(--bg-page);
-      color: var(--text-main);
+      color: var(--text-primary);
       line-height: 1.5;
-      padding-bottom: 36px;
+      padding-bottom: 40px;
       -webkit-font-smoothing: antialiased;
     }
 
     /* 頂部標題列 */
     .header {
+      background-color: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-card);
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 15, 25, 0.94);
-      border-bottom: 1px solid var(--border-subtle);
-      backdrop-filter: blur(8px);
     }
 
     .header-inner {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 16px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .title-group {
@@ -66,262 +83,243 @@
       gap: 10px;
     }
 
-    .status-dot {
+    .title-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background-color: var(--cyan);
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.65);
+      background-color: #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
       flex-shrink: 0;
     }
 
     .header h1 {
       font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #ffffff;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
     }
 
-    .subtitle-pill {
+    .schedule-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-size: 0.78rem;
-      font-weight: 600;
-      color: #6ee7b7;
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
+      font-weight: 700;
+      color: #38bdf8;
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       padding: 4px 12px;
       border-radius: 999px;
     }
 
+    /* 主容器 */
     .container {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 20px 20px 0;
+      padding: 22px 20px 0;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 24px;
     }
 
-    /* 通用面板卡片 */
+    /* 通用深炭灰圓角卡片 */
     .panel {
-      background: linear-gradient(160deg, #141c2e 0%, #0f1522 100%);
-      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      padding: 22px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
     }
 
     .panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(36, 48, 68, 0.8);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-row);
     }
 
     .panel-title {
       font-size: 1rem;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text-primary);
     }
 
-    .panel-meta {
+    .panel-date {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 600;
       color: var(--text-muted);
     }
 
-    /* 上半部雙欄視覺區 */
+    /* 頂部雙欄總覽網格 */
     .top-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 20px;
     }
 
-    @media (min-width: 900px) {
+    @media (min-width: 880px) {
       .top-grid {
         grid-template-columns: 5fr 7fr;
       }
     }
 
-    /* 純 SVG 圓餅圖區域 */
-    .pie-wrapper {
+    /* 左側：雙色 SVG 圓餅圖（無任何 % 符號） */
+    .pie-section {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 20px;
     }
 
-    .svg-box {
+    .svg-ring-box {
       position: relative;
-      width: 210px;
-      height: 210px;
+      width: 204px;
+      height: 204px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .svg-box svg {
+    .svg-ring-box svg {
       width: 100%;
       height: 100%;
       transform: rotate(-90deg);
       overflow: visible;
     }
 
-    .pie-center-text {
+    .ring-center {
       position: absolute;
       inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       pointer-events: none;
     }
 
-    .pie-center-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 2px;
-    }
-
-    .pie-center-value {
+    .ring-value {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 1.65rem;
       font-weight: 900;
-      color: #ffffff;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
     }
 
-    .pie-center-value span {
-      color: var(--green);
+    .ring-value span {
+      color: var(--met-text);
     }
 
-    .legend-grid {
+    .legend-row {
       width: 100%;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
 
-    .legend-item {
+    .legend-pill {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 10px 14px;
       border-radius: 12px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 700;
     }
 
-    .legend-met {
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      color: #6ee7b7;
+    .legend-pill.met {
+      background-color: var(--met-bg);
+      border: 1px solid var(--met-border);
+      color: var(--met-text);
     }
 
-    .legend-watch {
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: #fcd34d;
+    .legend-pill.watch {
+      background-color: var(--watch-bg);
+      border: 1px solid var(--watch-border);
+      color: var(--watch-text);
     }
 
-    .legend-left {
+    .legend-label {
       display: inline-flex;
       align-items: center;
       gap: 8px;
     }
 
-    .dot-sm {
+    .dot-indicator {
       width: 9px;
       height: 9px;
       border-radius: 50%;
+      flex-shrink: 0;
     }
 
-    .legend-count {
+    .legend-num {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.95rem;
-      color: #ffffff;
+      font-weight: 800;
     }
 
-    /* 右欄近 5 日歷史紀錄 */
-    .history-list {
+    /* 右側：最近 5 日訊號符合比例歷史紀錄（純項數，無 % 符號） */
+    .history-stack {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 15px;
     }
 
-    .history-row {
+    .history-item {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .history-top {
+    .history-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
 
-    .history-date {
+    .history-day {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text-primary);
     }
 
-    .history-counts {
+    .history-ratio {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 800;
+      color: var(--met-text);
     }
 
-    .txt-green { color: #34d399; }
-    .txt-amber { color: #fbbf24; }
-
-    .bar-track {
+    .progress-track {
       width: 100%;
       height: 10px;
-      background-color: #1e293b;
+      background-color: rgba(245, 158, 11, 0.16);
       border-radius: 999px;
       overflow: hidden;
       display: flex;
     }
 
-    .bar-fill-met {
+    .progress-met {
       height: 100%;
-      background-color: var(--green);
-      transition: width 0.4s ease;
+      background-color: var(--met-color);
+      border-radius: 999px 0 0 999px;
     }
 
-    .bar-fill-watch {
+    .progress-watch {
       height: 100%;
-      background-color: var(--amber);
-      opacity: 0.55;
-      transition: width 0.4s ease;
+      background-color: var(--watch-color);
+      opacity: 0.28;
     }
 
-    /* 下半部 7 張訊號卡片網格 */
-    .section-heading {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    /* 下方 7 張訊號卡片網格 */
     .cards-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 16px;
+      gap: 18px;
     }
 
-    @media (min-width: 768px) {
+    @media (min-width: 720px) {
       .cards-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -334,171 +332,164 @@
     }
 
     .signal-card {
-      background: linear-gradient(165deg, #131b2c 0%, #0e1421 100%);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 16px;
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+      gap: 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
     }
 
     .signal-card.is-met {
-      border: 1px solid var(--green-border);
+      border-top: 3px solid var(--met-color);
     }
 
     .signal-card.is-watch {
-      border: 1px solid var(--amber-border);
+      border-top: 3px solid var(--watch-color);
     }
 
-    .card-top {
+    .card-header {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .card-title-box {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .card-num {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: var(--cyan);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
+    .card-title {
+      font-size: 0.98rem;
       font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .card-name {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: #ffffff;
+      color: var(--text-primary);
       line-height: 1.35;
     }
 
-    .status-badge {
+    .card-status {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.74rem;
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .badge-met {
-      background: var(--green-bg);
-      color: #6ee7b7;
-      border: 1px solid var(--green-border);
+    .card-status.met {
+      background-color: var(--met-bg);
+      color: var(--met-text);
+      border: 1px solid var(--met-border);
     }
 
-    .badge-watch {
-      background: var(--amber-bg);
-      color: #fcd34d;
-      border: 1px solid var(--amber-border);
+    .card-status.watch {
+      background-color: var(--watch-bg);
+      color: var(--watch-text);
+      border: 1px solid var(--watch-border);
     }
 
-    .data-box {
-      background: var(--bg-row);
-      border: 1px solid rgba(36, 48, 68, 0.9);
-      border-radius: 12px;
-      padding: 6px 12px;
+    .data-list {
       list-style: none;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .data-row {
-      padding: 7px 0;
-      border-bottom: 1px solid rgba(36, 48, 68, 0.65);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "PingFang TC", "Microsoft JhengHei", monospace;
-      font-size: 0.79rem;
-      color: #e5e7eb;
-      line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.45;
     }
 
-    .data-row:last-child {
-      border-bottom: none;
-    }
-
-    /* 方向與狀態標籤 */
-    .tag-up {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: var(--red-bg);
-      color: #fda4af;
-      border: 1px solid var(--red-border);
-      font-weight: 800;
-      font-size: 0.74rem;
-    }
-
-    .tag-down {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: var(--green-bg);
-      color: #6ee7b7;
-      border: 1px solid var(--green-border);
-      font-weight: 800;
-      font-size: 0.74rem;
-    }
-
-    .tag-base {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+    .data-date {
+      color: var(--text-secondary);
       font-weight: 700;
-      font-size: 0.74rem;
+    }
+
+    .data-sep {
+      color: #475569;
+    }
+
+    /* 純符號色彩膠囊（無文字、無括號） */
+    .tag-bull,
+    .tag-bear,
+    .tag-base {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* 看多：亮紅字深紅透明底 */
+    .tag-bull {
+      background-color: var(--bull-bg);
+      color: var(--bull-text);
+      border: 1px solid var(--bull-border);
+    }
+
+    /* 看空：翠綠字深綠透明底 */
+    .tag-bear {
+      background-color: var(--bear-bg);
+      color: var(--bear-text);
+      border: 1px solid var(--bear-border);
+    }
+
+    /* 基準日：中性暗灰 */
+    .tag-base {
+      background-color: var(--base-bg);
+      color: var(--base-text);
+      border: 1px solid var(--base-border);
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. 標題區 -->
+  <!-- 頂部標題列 -->
   <header class="header">
     <div class="header-inner">
       <div class="title-group">
-        <span class="status-dot"></span>
+        <span class="title-dot"></span>
         <h1>台股 7 大止跌訊號自動追蹤儀表板</h1>
       </div>
-      <div class="subtitle-pill">
+      <div class="schedule-badge">
         <span>●</span>
-        <span>每日 06:00 AM 自動更新（唯讀監控版）</span>
+        <span>每日 06:00 AM 自動更新</span>
       </div>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- 2. 上半部雙欄視覺區 -->
+    <!-- 1. 頂部雙欄總覽 -->
     <section class="top-grid">
-      <!-- 左欄：目前訊號符合比例（純 SVG 雙色圓餅圖，無任何 % 顯示） -->
+
+      <!-- 左側：目前訊號符合比例（雙色 SVG 圓餅圖，無任何 % 符號） -->
       <div class="panel">
         <div class="panel-header">
           <h2 class="panel-title">目前訊號符合比例</h2>
-          <span class="panel-meta">12/08 盤後統計</span>
+          <span class="panel-date">12/08 盤後</span>
         </div>
 
-        <div class="pie-wrapper">
-          <div class="svg-box">
-            <!-- 圓周長 C = 2 * π * 70 ≈ 439.82 -->
-            <svg viewBox="0 0 180 180" aria-label="目前訊號符合比例圓餅圖">
-              <!-- 底圈：觀察中（6 / 7 項） -->
+        <div class="pie-section">
+          <div class="svg-ring-box">
+            <!-- 半徑 r=70，圓周長 C = 2 * π * 70 ≈ 439.82，1 / 7 弧長 ≈ 62.83 -->
+            <svg viewBox="0 0 180 180" aria-label="目前訊號符合比例">
               <circle
                 cx="90"
                 cy="90"
@@ -507,9 +498,7 @@
                 stroke="#f59e0b"
                 stroke-width="24"
               />
-              <!-- 前景弧：已符合（1 / 7 項 ≈ 62.83） -->
               <circle
-                id="metArc"
                 cx="90"
                 cy="90"
                 r="70"
@@ -520,223 +509,223 @@
                 stroke-linecap="butt"
               />
             </svg>
-            <div class="pie-center-text">
-              <span class="pie-center-label">已符合</span>
-              <div class="pie-center-value"><span>1</span> / 7 項</div>
+            <div class="ring-center">
+              <div class="ring-value"><span>1</span> / 7 項</div>
             </div>
           </div>
 
-          <div class="legend-grid">
-            <div class="legend-item legend-met">
-              <span class="legend-left">
-                <span class="dot-sm" style="background:#10b981;"></span>
+          <div class="legend-row">
+            <div class="legend-pill met">
+              <span class="legend-label">
+                <span class="dot-indicator" style="background-color:#10b981;"></span>
                 已符合
               </span>
-              <span class="legend-count">1 項</span>
+              <span class="legend-num">1 項</span>
             </div>
-            <div class="legend-item legend-watch">
-              <span class="legend-left">
-                <span class="dot-sm" style="background:#f59e0b;"></span>
+            <div class="legend-pill watch">
+              <span class="legend-label">
+                <span class="dot-indicator" style="background-color:#f59e0b;"></span>
                 觀察中
               </span>
-              <span class="legend-count">6 項</span>
+              <span class="legend-num">6 項</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 右欄：最近 5 日訊號符合比例歷史紀錄（12/02～12/08，僅顯示幾項無 %） -->
+      <!-- 右側：最近 5 日訊號符合比例歷史紀錄（12/02～12/08，無任何 % 符號） -->
       <div class="panel">
         <div class="panel-header">
           <h2 class="panel-title">最近 5 日訊號符合比例歷史紀錄（12/02～12/08）</h2>
-          <span class="panel-meta">共 7 項指標</span>
+          <span class="panel-date">每日盤後</span>
         </div>
 
-        <div class="history-list" id="historyList">
-          <!-- 由 JS 渲染 -->
+        <div class="history-stack">
+          <div class="history-item">
+            <div class="history-meta">
+              <span class="history-day">12/02</span>
+              <span class="history-ratio">2 項</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-met" style="flex:2;"></div>
+              <div class="progress-watch" style="flex:5;"></div>
+            </div>
+          </div>
+
+          <div class="history-item">
+            <div class="history-meta">
+              <span class="history-day">12/03</span>
+              <span class="history-ratio">4 項</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-met" style="flex:4;"></div>
+              <div class="progress-watch" style="flex:3;"></div>
+            </div>
+          </div>
+
+          <div class="history-item">
+            <div class="history-meta">
+              <span class="history-day">12/04</span>
+              <span class="history-ratio">3 項</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-met" style="flex:3;"></div>
+              <div class="progress-watch" style="flex:4;"></div>
+            </div>
+          </div>
+
+          <div class="history-item">
+            <div class="history-meta">
+              <span class="history-day">12/07</span>
+              <span class="history-ratio">4 項</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-met" style="flex:4;"></div>
+              <div class="progress-watch" style="flex:3;"></div>
+            </div>
+          </div>
+
+          <div class="history-item">
+            <div class="history-meta">
+              <span class="history-day">12/08</span>
+              <span class="history-ratio">1 項</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-met" style="flex:1;"></div>
+              <div class="progress-watch" style="flex:6;"></div>
+            </div>
+          </div>
         </div>
       </div>
+
     </section>
 
-    <!-- 3. 下半部 7 大止跌訊號近 5 日數據明細（12/02～12/08） -->
-    <section>
-      <h2 class="section-heading">7 大止跌訊號近 5 日數據明細（12/02～12/08）</h2>
-      <div class="cards-grid" id="cardsGrid">
-        <!-- 由 JS 渲染 -->
-      </div>
+    <!-- 2. 下方 7 張極簡標題數據卡片 -->
+    <section class="cards-grid">
+
+      <!-- 卡片 1：現貨增加看多(紅)、期貨減少看多(紅) -->
+      <article class="signal-card is-watch">
+        <div class="card-header">
+          <h3 class="card-title">1 外資賣壓</h3>
+          <span class="card-status watch">● 觀察中</span>
+        </div>
+        <ul class="data-list">
+          <li class="data-row">
+            <span class="data-date">12/02：</span>現貨 -2.67 億 <span class="tag-base">—</span>
+            <span class="data-sep">／</span>期貨 -108,075 口 <span class="tag-base">—</span>
+          </li>
+          <li class="data-row">
+            <span class="data-date">12/03：</span>現貨 +363.21 億 <span class="tag-bull">▲</span>
+            <span class="data-sep">／</span>期貨 -106,000 口 <span class="tag-bull">▼</span>
+          </li>
+          <li class="data-row">
+            <span class="data-date">12/04：</span>現貨 -412.18 億 <span class="tag-bear">▼</span>
+            <span class="data-sep">／</span>期貨 -103,586 口 <span class="tag-bull">▼</span>
+          </li>
+          <li class="data-row">
+            <span class="data-date">12/07：</span>現貨 -107.07 億 <span class="tag-bull">▲</span>
+            <span class="data-sep">／</span>期貨 -96,978 口 <span class="tag-bull">▼</span>
+          </li>
+          <li class="data-row">
+            <span class="data-date">12/08：</span>現貨 -249.45 億 <span class="tag-bear">▼</span>
+            <span class="data-sep">／</span>期貨 -97,085 口 <span class="tag-bear">▲</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- 卡片 2：減少看多(紅)、增加看空(綠) -->
+      <article class="signal-card is-watch">
+        <div class="card-header">
+          <h3 class="card-title">2 大盤融資餘</h3>
+          <span class="card-status watch">● 觀察中</span>
+        </div>
+        <ul class="data-list">
+          <li class="data-row"><span class="data-date">12/02：</span>4,365.10 億 <span class="tag-base">—</span></li>
+          <li class="data-row"><span class="data-date">12/03：</span>4,378.92 億 <span class="tag-bear">▲</span></li>
+          <li class="data-row"><span class="data-date">12/04：</span>4,369.81 億 <span class="tag-bull">▼</span></li>
+          <li class="data-row"><span class="data-date">12/07：</span>4,276.41 億 <span class="tag-bull">▼</span></li>
+          <li class="data-row"><span class="data-date">12/08：</span>4,290.95 億 <span class="tag-bear">▲</span></li>
+        </ul>
+      </article>
+
+      <!-- 卡片 3：減少(升值)看多(紅)、增加(貶值)看空(綠) -->
+      <article class="signal-card is-watch">
+        <div class="card-header">
+          <h3 class="card-title">3 台幣止貶</h3>
+          <span class="card-status watch">● 觀察中</span>
+        </div>
+        <ul class="data-list">
+          <li class="data-row"><span class="data-date">12/02：</span>32.963 <span class="tag-base">—</span></li>
+          <li class="data-row"><span class="data-date">12/03：</span>32.918 <span class="tag-bull">▼</span></li>
+          <li class="data-row"><span class="data-date">12/04：</span>33.040 <span class="tag-bear">▲</span></li>
+          <li class="data-row"><span class="data-date">12/07：</span>32.965 <span class="tag-bull">▼</span></li>
+          <li class="data-row"><span class="data-date">12/08：</span>32.976 <span class="tag-bear">▲</span></li>
+        </ul>
+      </article>
+
+      <!-- 卡片 4：減少看多(紅)、增加看空(綠) -->
+      <article class="signal-card is-met">
+        <div class="card-header">
+          <h3 class="card-title">4 跌停家數</h3>
+          <span class="card-status met">● 已符合</span>
+        </div>
+        <ul class="data-list">
+          <li class="data-row"><span class="data-date">12/02：</span>4 家 <span class="tag-base">—</span></li>
+          <li class="data-row"><span class="data-date">12/03：</span>2 家 <span class="tag-bull">▼</span></li>
+          <li class="data-row"><span class="data-date">12/04：</span>11 家 <span class="tag-bear">▲</span></li>
+          <li class="data-row"><span class="data-date">12/07：</span>54 家 <span class="tag-bear">▲</span></li>
+          <li class="data-row"><span class="data-date">12/08：</span>0 家 <span class="tag-bull">▼</span></li>
+        </ul>
+      </article>
+
+      <!-- 卡片 5：增加看多(紅)、減少看空(綠) -->
+      <article class="signal-card is-watch">
+        <div class="card-header">
+          <h3 class="card-title">5 高價指標股( 信驊 )</h3>
+          <span class="card-status watch">● 觀察中</span>
+        </div>
+        <ul class="data-list">
+          <li class="data-row"><span class="data-date">12/02：</span>10,850 元 <span class="tag-base">—</span></li>
+          <li class="data-row"><span class="data-date">12/03：</span>11,120 元 <span class="tag-bull">▲</span></li>
+          <li class="data-row"><span class="data-date">12/04：</span>10,790 元 <span class="tag-bear">▼</span></li>
+          <li class="data-row"><span class="data-date">12/07：</span>10,640 元 <span class="tag-bear">▼</span></li>
+          <li class="data-row"><span class="data-date">12/08：</span>10,955 元 <span class="tag-bull">▲</span></li>
+        </ul>
+      </article>
+
+      <!-- 卡片 6：減少看多(紅)、增加看空(綠) -->
+      <article class="signal-card is-watch">
+        <div class="card-header">
+          <h3 class="card-title">6 美國10年期公債殖利率止升</h3>
+          <span class="card-status watch">● 觀察中</span>
+        </div>
+        <ul class="data-list">
+          <li class="data-row"><span class="data-date">12/02：</span>5.075% <span class="tag-base">—</span></li>
+          <li class="data-row"><span class="data-date">12/03：</span>5.080% <span class="tag-bear">▲</span></li>
+          <li class="data-row"><span class="data-date">12/04：</span>5.010% <span class="tag-bull">▼</span></li>
+          <li class="data-row"><span class="data-date">12/07：</span>4.996% <span class="tag-bull">▼</span></li>
+          <li class="data-row"><span class="data-date">12/08：</span>5.022% <span class="tag-bear">▲</span></li>
+        </ul>
+      </article>
+
+      <!-- 卡片 7：增加看多(紅)、減少看空(綠) -->
+      <article class="signal-card is-watch">
+        <div class="card-header">
+          <h3 class="card-title">7 費半站回 12/1 聽證會 低點 9,545</h3>
+          <span class="card-status watch">● 觀察中</span>
+        </div>
+        <ul class="data-list">
+          <li class="data-row"><span class="data-date">12/02：</span>9,626.80 <span class="tag-base">—</span></li>
+          <li class="data-row"><span class="data-date">12/03：</span>10,002.30 <span class="tag-bull">▲</span></li>
+          <li class="data-row"><span class="data-date">12/04：</span>9,362.50 <span class="tag-bear">▼</span></li>
+          <li class="data-row"><span class="data-date">12/07：</span>8,991.80 <span class="tag-bear">▼</span></li>
+          <li class="data-row"><span class="data-date">12/08：</span>8,933.82 <span class="tag-bear">▼</span></li>
+        </ul>
+      </article>
+
     </section>
 
   </main>
 
-  <script>
-    // 最近 5 日訊號符合歷史紀錄（僅標示幾項，不顯示 %）
-    var HISTORY_RECORDS = [
-      { date: "12/02（一）", met: 1, watch: 6 },
-      { date: "12/03（二）", met: 2, watch: 5 },
-      { date: "12/04（三）", met: 1, watch: 6 },
-      { date: "12/07（四）", met: 1, watch: 6 },
-      { date: "12/08（五）", met: 1, watch: 6 }
-    ];
-
-    // 7 大止跌訊號近 5 日完整數據明細（12/02～12/08）
-    var SIGNALS_DATA = [
-      {
-        id: 1,
-        status: "watch",
-        title: "外資賣壓",
-        rows: [
-          "12/02：現貨 -2.67 億 / 期貨 -108,075 口（基準日）",
-          "12/03：現貨 +363.21 億（▲ 增加） / 期貨 -106,000 口（▼ 減少）",
-          "12/04：現貨 -412.18 億（▼ 減少） / 期貨 -103,586 口（▼ 減少）",
-          "12/07：現貨 -107.07 億（▲ 增加） / 期貨 -96,978 口（▼ 減少）",
-          "12/08：現貨 -249.45 億（▼ 減少） / 期貨 -97,085 口（▲ 增加）"
-        ]
-      },
-      {
-        id: 2,
-        status: "watch",
-        title: "大盤融資餘",
-        rows: [
-          "12/02：4,352.10 億（基準日）",
-          "12/03：4,378.92 億（▲ 增加）",
-          "12/04：4,369.81 億（▼ 減少）",
-          "12/07：4,276.41 億（▼ 減少）",
-          "12/08：4,290.95 億（▲ 增加）"
-        ]
-      },
-      {
-        id: 3,
-        status: "watch",
-        title: "台幣止貶",
-        rows: [
-          "12/02：32.963（基準日）",
-          "12/03：32.918（升值）",
-          "12/04：33.040（貶值）",
-          "12/07：32.965（升值）",
-          "12/08：32.976（貶值）"
-        ]
-      },
-      {
-        id: 4,
-        status: "met",
-        title: "跌停家數",
-        rows: [
-          "12/02：2 家（基準日）",
-          "12/03：1 家（▼ 減少）",
-          "12/04：5 家（▲ 增加）",
-          "12/07：54 家（▲ 增加）",
-          "12/08：0 家（▼ 減少）"
-        ]
-      },
-      {
-        id: 5,
-        status: "watch",
-        title: "高價指標股( 信驊 )",
-        rows: [
-          "12/02：10,850 元（基準日）",
-          "12/03：11,150 元（▲ 增加）",
-          "12/04：10,980 元（▼ 減少）",
-          "12/07：10,620 元（▼ 減少）",
-          "12/08：10,955 元（▲ 增加）"
-        ]
-      },
-      {
-        id: 6,
-        status: "watch",
-        title: "美國10年期公債殖利率止升",
-        rows: [
-          "12/02：5.075%（基準日）",
-          "12/03：5.080%（▲ 增加）",
-          "12/04：5.010%（▼ 減少）",
-          "12/07：4.996%（▼ 減少）",
-          "12/08：5.022%（▲ 增加）"
-        ]
-      },
-      {
-        id: 7,
-        status: "watch",
-        title: "費半站回 12/1 聽證會 低點 9,545",
-        rows: [
-          "12/02：9,626.8（基準日）",
-          "12/03：10,002.3（▲ 增加）",
-          "12/04：9,362.5（▼ 減少）",
-          "12/07：8,991.8（▼ 減少）",
-          "12/08：8,933.82（▼ 減少）"
-        ]
-      }
-    ];
-
-    // 格式化標籤樣式（紅標 ▲ 增加／貶值、綠標 ▼ 減少／升值、基準日）
-    function highlightTags(text) {
-      return text
-        .replace(/▲ 增加/g, '<span class="tag-up">▲ 增加</span>')
-        .replace(/▼ 減少/g, '<span class="tag-down">▼ 減少</span>')
-        .replace(/（貶值）/g, ' <span class="tag-up">貶值</span>')
-        .replace(/（升值）/g, ' <span class="tag-down">升值</span>')
-        .replace(/（基準日）/g, ' <span class="tag-base">基準日</span>');
-    }
-
-    function renderAll() {
-      // 1. 渲染右欄近 5 日歷史紀錄
-      var historyEl = document.getElementById("historyList");
-      if (historyEl) {
-        historyEl.innerHTML = HISTORY_RECORDS.map(function (item) {
-          return (
-            '<div class="history-row">' +
-              '<div class="history-top">' +
-                '<span class="history-date">' + item.date + '</span>' +
-                '<span class="history-counts">' +
-                  '<span class="txt-green">已符合 ' + item.met + ' 項</span>' +
-                  '<span style="color:#64748b;"> / </span>' +
-                  '<span class="txt-amber">觀察中 ' + item.watch + ' 項</span>' +
-                '</span>' +
-              '</div>' +
-              '<div class="bar-track" aria-label="' + item.date + ' 已符合 ' + item.met + ' 項，觀察中 ' + item.watch + ' 項">' +
-                '<div class="bar-fill-met" style="flex:' + item.met + ';"></div>' +
-                '<div class="bar-fill-watch" style="flex:' + item.watch + ';"></div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join("");
-      }
-
-      // 2. 渲染下半部 7 張訊號卡片
-      var cardsEl = document.getElementById("cardsGrid");
-      if (cardsEl) {
-        cardsEl.innerHTML = SIGNALS_DATA.map(function (sig) {
-          var isMet = sig.status === "met";
-          var rowsHtml = sig.rows
-            .map(function (row) {
-              return '<li class="data-row">' + highlightTags(row) + '</li>';
-            })
-            .join("");
-
-          return (
-            '<article class="signal-card ' + (isMet ? 'is-met' : 'is-watch') + '">' +
-              '<div class="card-top">' +
-                '<div class="card-title-box">' +
-                  '<span class="card-num">0' + sig.id + '</span>' +
-                  '<div>' +
-                    '<h3 class="card-name">' + sig.title + '</h3>' +
-                  '</div>' +
-                '</div>' +
-                '<span class="status-badge ' + (isMet ? 'badge-met' : 'badge-watch') + '">' +
-                  '<span>●</span>' +
-                  '<span>' + (isMet ? '已符合' : '觀察中') + '</span>' +
-                '</span>' +
-              '</div>' +
-              '<ul class="data-box">' + rowsHtml + '</ul>' +
-            '</article>'
-          );
-        }).join("");
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", renderAll);
-    } else {
-      renderAll();
-    }
-  </script>
 </body>
 </html>
