@@ -387,23 +387,6 @@
       line-height: 1.35;
     }
 
-    .card-source {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .card-source a {
-      color: var(--cyan);
-      text-decoration: none;
-      border-bottom: 1px dashed rgba(34, 211, 238, 0.5);
-    }
-
-    .card-source a:hover {
-      color: #67e8f9;
-      border-bottom-style: solid;
-    }
-
     .status-badge {
       display: inline-flex;
       align-items: center;
@@ -482,43 +465,6 @@
       font-weight: 700;
       font-size: 0.74rem;
     }
-
-    .tag-hold {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: rgba(34, 211, 238, 0.14);
-      color: #67e8f9;
-      border: 1px solid rgba(34, 211, 238, 0.38);
-      font-weight: 700;
-      font-size: 0.74rem;
-    }
-
-    .tag-break {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: var(--amber-bg);
-      color: #fcd34d;
-      border: 1px solid var(--amber-border);
-      font-weight: 700;
-      font-size: 0.74rem;
-    }
-
-    /* 頁尾 */
-    .footer {
-      background: #0e1421;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 14px 18px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      line-height: 1.65;
-    }
-
-    .footer strong {
-      color: #6ee7b7;
-    }
   </style>
 </head>
 <body>
@@ -528,7 +474,7 @@
     <div class="header-inner">
       <div class="title-group">
         <span class="status-dot"></span>
-        <h1>台股止跌訊號儀表板</h1>
+        <h1>台股 7 大止跌訊號自動追蹤儀表板</h1>
       </div>
       <div class="subtitle-pill">
         <span>●</span>
@@ -620,12 +566,6 @@
       </div>
     </section>
 
-    <!-- 4. 頁尾出處與排程說明 -->
-    <footer class="footer">
-      資料出處：臺灣證券交易所（TWSE）、臺灣期貨交易所（TAIFEX）、Investing.com、Morningstar、Macrotrends 及公開盤後統計。<br />
-      <strong>排程狀態</strong>：12/02～12/08 近 5 日數據已全數更新完畢；系統將於每日 <strong>06:00 AM</strong> 自動抓取前一交易日盤後與美股收盤數據更新。
-    </footer>
-
   </main>
 
   <script>
@@ -638,14 +578,12 @@
       { date: "12/08（五）", met: 1, watch: 6 }
     ];
 
-    // 7 大止跌訊號近 5 日完整數據明細（12/02～12/08，已移除待確認）
+    // 7 大止跌訊號近 5 日完整數據明細（12/02～12/08）
     var SIGNALS_DATA = [
       {
         id: 1,
         status: "watch",
-        title: "外資賣壓收斂（現貨買賣超／台指期淨空單）",
-        sourceLabel: "資料來源：臺灣期貨交易所（TAIFEX）",
-        sourceUrl: "https://www.taifex.com.tw/cht/3/futContractsDate",
+        title: "外資賣壓",
         rows: [
           "12/02：現貨 -2.67 億 / 期貨 -108,075 口（基準日）",
           "12/03：現貨 +363.21 億（▲ 增加） / 期貨 -106,000 口（▼ 減少）",
@@ -657,10 +595,10 @@
       {
         id: 2,
         status: "watch",
-        title: "融資餘額（大盤融資餘額近 5 日）",
+        title: "大盤融資餘",
         rows: [
-          "12/02：4,385.10 億（基準日）",
-          "12/03：4,378.92 億（▼ 減少）",
+          "12/02：4,352.10 億（基準日）",
+          "12/03：4,378.92 億（▲ 增加）",
           "12/04：4,369.81 億（▼ 減少）",
           "12/07：4,276.41 億（▼ 減少）",
           "12/08：4,290.95 億（▲ 增加）"
@@ -669,7 +607,7 @@
       {
         id: 3,
         status: "watch",
-        title: "新台幣止貶（美元兌新台幣近 5 日）",
+        title: "台幣止貶",
         rows: [
           "12/02：32.963（基準日）",
           "12/03：32.918（升值）",
@@ -681,11 +619,11 @@
       {
         id: 4,
         status: "met",
-        title: "跌停家數打開（上市跌停家數近 5 日）",
+        title: "跌停家數",
         rows: [
           "12/02：2 家（基準日）",
-          "12/03：0 家（▼ 減少）",
-          "12/04：1 家（▲ 增加）",
+          "12/03：1 家（▼ 減少）",
+          "12/04：5 家（▲ 增加）",
           "12/07：54 家（▲ 增加）",
           "12/08：0 家（▼ 減少）"
         ]
@@ -693,19 +631,19 @@
       {
         id: 5,
         status: "watch",
-        title: "高價指標股止跌（僅追蹤信驊 5274 近 5 日收盤價）",
+        title: "高價指標股( 信驊 )",
         rows: [
           "12/02：10,850 元（基準日）",
-          "12/03：11,100 元（▲ 增加）",
+          "12/03：11,150 元（▲ 增加）",
           "12/04：10,980 元（▼ 減少）",
-          "12/07：10,650 元（▼ 減少）",
+          "12/07：10,620 元（▼ 減少）",
           "12/08：10,955 元（▲ 增加）"
         ]
       },
       {
         id: 6,
         status: "watch",
-        title: "殖利率停止往上（美國 10 年期公債殖利率近 5 日）",
+        title: "美國10年期公債殖利率止升",
         rows: [
           "12/02：5.075%（基準日）",
           "12/03：5.080%（▲ 增加）",
@@ -717,27 +655,25 @@
       {
         id: 7,
         status: "watch",
-        title: "12/1 聽證會（費半指數 vs 12/1 低點 9,545 點）",
+        title: "費半站回 12/1 聽證會 低點 9,545",
         rows: [
-          "12/02：9,626.8 點（站回 / ▲ 增加）",
-          "12/03：10,002.3 點（站回 / ▲ 增加）",
-          "12/04：9,362.5 點（跌破 / ▼ 減少）",
-          "12/07：8,991.8 點（跌破 / ▼ 減少）",
-          "12/08：8,933.82 點（跌破 / ▼ 減少）"
+          "12/02：9,626.8（基準日）",
+          "12/03：10,002.3（▲ 增加）",
+          "12/04：9,362.5（▼ 減少）",
+          "12/07：8,991.8（▼ 減少）",
+          "12/08：8,933.82（▼ 減少）"
         ]
       }
     ];
 
-    // 格式化標籤樣式（紅標 ▲ 增加／貶值、綠標 ▼ 減少／升值、基準日、站回／跌破）
+    // 格式化標籤樣式（紅標 ▲ 增加／貶值、綠標 ▼ 減少／升值、基準日）
     function highlightTags(text) {
       return text
         .replace(/▲ 增加/g, '<span class="tag-up">▲ 增加</span>')
         .replace(/▼ 減少/g, '<span class="tag-down">▼ 減少</span>')
         .replace(/（貶值）/g, ' <span class="tag-up">貶值</span>')
         .replace(/（升值）/g, ' <span class="tag-down">升值</span>')
-        .replace(/（基準日）/g, ' <span class="tag-base">基準日</span>')
-        .replace(/站回 \/ /g, '<span class="tag-hold">站回</span> ')
-        .replace(/跌破 \/ /g, '<span class="tag-break">跌破</span> ');
+        .replace(/（基準日）/g, ' <span class="tag-base">基準日</span>');
     }
 
     function renderAll() {
@@ -775,13 +711,6 @@
             })
             .join("");
 
-          var sourceHtml = "";
-          if (sig.sourceLabel) {
-            sourceHtml = sig.sourceUrl
-              ? '<div class="card-source"><a href="' + sig.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + sig.sourceLabel + ' ↗</a></div>'
-              : '<div class="card-source">' + sig.sourceLabel + '</div>';
-          }
-
           return (
             '<article class="signal-card ' + (isMet ? 'is-met' : 'is-watch') + '">' +
               '<div class="card-top">' +
@@ -789,7 +718,6 @@
                   '<span class="card-num">0' + sig.id + '</span>' +
                   '<div>' +
                     '<h3 class="card-name">' + sig.title + '</h3>' +
-                    sourceHtml +
                   '</div>' +
                 '</div>' +
                 '<span class="status-badge ' + (isMet ? 'badge-met' : 'badge-watch') + '">' +
