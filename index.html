@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台股 7 大止跌訊號自動追蹤儀表板</title>
+  <title>台股止跌訊號儀表板</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Chart.js -->
@@ -65,7 +65,7 @@
       <!-- 左側雙態圓餅圖 -->
       <div class="lg:col-span-5 panel-card rounded-2xl p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm sm:text-base font-extrabold text-white">目前訊號符合比例</h2>
+          <h2 class="text-sm sm:text-base font-extrabold text-white">目前訊號符合狀態</h2>
           <span class="text-xs font-mono text-gray-400">12/08 盤後</span>
         </div>
 
@@ -73,11 +73,10 @@
           <canvas id="signalsPieChart"></canvas>
           <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span class="text-[11px] text-gray-400">已符合</span>
-            <div class="flex items-baseline gap-1">
+            <div class="flex items-baseline gap-1 mt-0.5">
               <span id="pieCenterMet" class="text-3xl font-black font-mono text-emerald-400">1</span>
-              <span class="text-base font-bold font-mono text-gray-400">/ 7</span>
+              <span class="text-sm font-bold font-mono text-gray-400">/ 7 項</span>
             </div>
-            <span id="pieCenterPct" class="text-[11px] font-mono font-bold text-emerald-300 mt-0.5">14.3%</span>
           </div>
         </div>
 
@@ -86,21 +85,21 @@
             <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>已符合
             </span>
-            <span class="font-mono text-lg font-black text-white"><span id="countMet">1</span> 項 <span class="text-xs font-normal text-emerald-300">(14.3%)</span></span>
+            <span class="font-mono text-lg font-black text-white"><span id="countMet">1</span> 項</span>
           </div>
           <div class="rounded-xl bg-amber-500/10 border border-amber-500/35 py-2.5 px-3 flex items-center justify-between">
             <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
               <span class="w-2 h-2 rounded-full bg-amber-400"></span>觀察中
             </span>
-            <span class="font-mono text-lg font-black text-white"><span id="countWatch">6</span> 項 <span class="text-xs font-normal text-amber-300">(85.7%)</span></span>
+            <span class="font-mono text-lg font-black text-white"><span id="countWatch">6</span> 項</span>
           </div>
         </div>
       </div>
 
-      <!-- 右側最近 5 日訊號符合比例歷史紀錄 -->
+      <!-- 右側最近 5 日訊號符合歷史紀錄 -->
       <div class="lg:col-span-7 panel-card rounded-2xl p-5 flex flex-col justify-between">
         <div class="flex items-center justify-between pb-3 border-b border-gray-800">
-          <h2 class="text-sm sm:text-base font-extrabold text-white">最近 5 日訊號符合比例歷史紀錄</h2>
+          <h2 class="text-sm sm:text-base font-extrabold text-white">最近 5 日訊號符合歷史紀錄</h2>
           <span class="text-[11px] font-mono text-gray-400">12/02 ～ 12/08</span>
         </div>
         <div id="historyTrendList" class="divide-y divide-gray-800/80 my-auto">
@@ -122,13 +121,13 @@
   </main>
 
   <script>
-    // 最近 5 日訊號符合比例歷史紀錄（12/02～12/08）
+    // 最近 5 日訊號符合歷史紀錄（12/02～12/08）
     const HISTORY_5D = [
-      { date: "12/08", met: 1, total: 7, pct: 14.3, tag: "跌停歸零打開，外資現貨轉賣" },
-      { date: "12/07", met: 1, total: 7, pct: 14.3, tag: "融資單日大減93億，重挫54家跌停" },
-      { date: "12/04", met: 0, total: 7, pct: 0.0,  tag: "外資大賣412億，費半跌破9,545" },
-      { date: "12/03", met: 3, total: 7, pct: 42.9, tag: "外資買超363億、台幣升、站穩9,545" },
-      { date: "12/02", met: 2, total: 7, pct: 28.6, tag: "跌停0家、費半收9,625站上9,545" }
+      { date: "12/08", met: 1, total: 7, tag: "跌停歸零打開，外資現貨轉賣" },
+      { date: "12/07", met: 1, total: 7, tag: "融資單日大減93億，重挫54家跌停" },
+      { date: "12/04", met: 0, total: 7, tag: "外資大賣412億，費半跌破9,545" },
+      { date: "12/03", met: 3, total: 7, tag: "外資買超363億、台幣升、站穩9,545" },
+      { date: "12/02", met: 2, total: 7, tag: "跌停0家、費半收9,625站上9,545" }
     ];
 
     // 7 大止跌訊號近 5 日純數據（12/02～12/08）
@@ -230,11 +229,10 @@
       const metCount = SIGNALS.filter(s => s.status === "met").length;
       const watchCount = SIGNALS.filter(s => s.status === "watch").length;
 
-      // 1. 圓餅圖數據與繪製
+      // 1. 圓餅圖數據與繪製（僅顯示項數，不顯示百分比）
       document.getElementById("countMet").textContent = metCount;
       document.getElementById("countWatch").textContent = watchCount;
       document.getElementById("pieCenterMet").textContent = metCount;
-      document.getElementById("pieCenterPct").textContent = `${((metCount / 7) * 100).toFixed(1)}%`;
 
       const ctx = document.getElementById("signalsPieChart").getContext("2d");
       new Chart(ctx, {
@@ -262,16 +260,17 @@
               borderColor: "#374151",
               borderWidth: 1,
               callbacks: {
-                label: (c) => ` ${c.label}：${c.parsed} 項（${((c.parsed / 7) * 100).toFixed(1)}%）`
+                label: (c) => ` ${c.label}：${c.parsed} 項`
               }
             }
           }
         }
       });
 
-      // 2. 右側最近 5 日訊號符合比例歷史紀錄
+      // 2. 右側最近 5 日訊號符合歷史紀錄（僅顯示幾項，不顯示百分比）
       const historyList = document.getElementById("historyTrendList");
       historyList.innerHTML = HISTORY_5D.map((item, idx) => {
+        const barWidth = (item.met / item.total) * 100;
         const barColor = item.met >= 3 ? "bg-emerald-400" : item.met > 0 ? "bg-cyan-400" : "bg-gray-600";
         const badgeStyle = item.met >= 3
           ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/45"
@@ -287,11 +286,11 @@
                 <span class="text-xs text-gray-400 truncate">${item.tag}</span>
               </div>
               <span class="shrink-0 font-mono text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeStyle}">
-                ${item.met} / ${item.total}（${item.pct.toFixed(1)}%）
+                ${item.met} / ${item.total} 項
               </span>
             </div>
             <div class="w-full h-2 rounded-full bg-gray-800/90 overflow-hidden">
-              <div class="h-full rounded-full ${barColor} transition-all duration-500" style="width: ${item.pct}%"></div>
+              <div class="h-full rounded-full ${barColor} transition-all duration-500" style="width: ${barWidth}%"></div>
             </div>
           </div>
         `;
